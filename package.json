@@ -1,0 +1,16 @@
+{
+  "name": "aeo-audit-kit",
+  "version": "1.0.0",
+  "description": "Free zero-login AEO readiness auditor, 6-bot AI crawler checker, and one-click llms.txt + robots.txt + JSON-LD Fix Kit generator.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "test:audit": "node scripts/smoke-test.mjs",
+    "deploy": "npx wrangler deploy",
+    "cf-typegen": "npx wrangler types"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

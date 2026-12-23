@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free AEO Audit Tool &amp; llms.txt Generator | AEO Audit Kit</title>
+  <meta
+    name="description"
+    content="Run an instant, zero-login 12-point AEO &amp; AI crawler readiness audit for ChatGPT, Perplexity, and Claude. Check GPTBot/OAI-SearchBot access and download a ready-to-deploy llms.txt, robots.txt, and JSON-LD Fix Kit."
+  />
+  <link rel="canonical" href="https://aeo-audit-kit.workers.dev/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free AEO Audit Tool &amp; llms.txt Generator | AEO Audit Kit" />
+  <meta
+    property="og:description"
+    content="Check 6 AI crawlers, score your site's Answer Engine Optimization (0-100), and generate spec-compliant llms.txt, robots.txt, and JSON-LD fixes with zero signup."
+  />
+  <meta property="og:url" content="https://aeo-audit-kit.workers.dev/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "AEO Audit Kit",
+        "url": "https://aeo-audit-kit.workers.dev/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "All",
+        "dateModified": "2026-12-23",
+        "description": "Free zero-login Answer Engine Optimization (AEO) auditor, 6-bot AI crawler checker, and one-click llms.txt, robots.txt, and JSON-LD Fix Kit generator.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What does this free AEO audit tool check?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "AEO Audit Kit inspects 12 deterministic Answer Engine Optimization signals across three pillars: AI crawler access in robots.txt (OAI-SearchBot, PerplexityBot, GPTBot, ClaudeBot, Google-Extended, Applebot-Extended), llms.txt and XML sitemap discovery, and HTML extractability including JSON-LD schema, FAQ headings, canonical tags, and server-rendered text."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I allow ChatGPT Search citations while blocking AI model training?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In your robots.txt file, explicitly allow OAI-SearchBot and PerplexityBot while disallowing GPTBot, Google-Extended, and CCBot. Our Fix Kit tab generates this exact split policy in one click."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need to create an account to audit a site or download llms.txt?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Both the 12-point AEO readiness audit and the full Fix Kit generator (llms.txt, AI robots.txt, and JSON-LD starter schema) are 100% free with zero signup required."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span class="brand-name">AEO Audit Kit</span>
+        <span class="brand-tag">Free Tool</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#audit-tool">Auditor</a>
+        <a href="#fix-kit-section">Fix Kit</a>
+        <a href="#faq">AEO FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero & Zero-Login Instant Audit Bar -->
+    <section id="audit-tool" class="hero">
+      <div class="container hero-inner">
+        <div class="hero-pill">Zero Signup | 12 Deterministic Checks | Instant llms.txt + robots.txt + JSON-LD</div>
+        <h1>Free AEO Audit Tool &amp; <span>llms.txt Generator</span></h1>
+        <p class="hero-subtitle">
+          Check whether ChatGPT Search, Perplexity, and Claude can actually crawl, parse, and cite your site.
+          Get a 0-100 readiness score and download your tailored Fix Kit in seconds.
+        </p>
+
+        <form id="auditForm" class="audit-form" novalidate>
+          <label class="sr-only" for="urlInput">Website URL to audit</label>
+          <input
+            id="urlInput"
+            type="text"
+            inputmode="url"
+            autocomplete="url"
+            placeholder="Enter any website URL (e.g. stripe.com or https://yourdomain.com)"
+            required
+          />
+          <button id="auditSubmitBtn" type="submit" class="btn-primary">
+            Run Free AEO Audit
+          </button>
+        </form>
+
+        <div class="demo-row" aria-label="Try sample websites">
+          <span class="demo-label">Instant demo:</span>
+          <button type="button" class="demo-chip" data-demo-url="https://stripe.com">stripe.com</button>
+          <button type="button" class="demo-chip" data-demo-url="https://www.cloudflare.com">cloudflare.com</button>
+          <button type="button" class="demo-chip" data-demo-url="https://example.com">example.com</button>
+        </div>
+
+        <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Live Audit Output Section -->
+    <section id="resultsSection" class="results-section hidden">
+      <div class="container results-stack">
+        <!-- Score Summary Card -->
+        <div class="card score-card">
+          <div class="score-left">
+            <div class="score-ring-wrap" aria-label="AEO Readiness Score">
+              <svg class="score-ring" viewBox="0 0 120 120">
+                <circle class="ring-track" cx="60" cy="60" r="52" />
+                <circle id="scoreRingFill" class="ring-fill" cx="60" cy="60" r="52" />
+              </svg>
+              <div class="score-ring-center">
+                <span id="scoreNumber" class="score-num">--</span>
+                <span class="score-denom">/ 100</span>
+              </div>
+            </div>
+            <div class="score-info">
+              <div class="score-headline-row">
+                <span id="gradeBadge" class="grade-badge">--</span>
+                <h2 id="auditedDomainTitle">Audit Results</h2>
+              </div>
+              <p id="auditedMetaText" class="score-meta">--</p>
+              <div class="stat-pills">
+                <span id="statPassed" class="stat-pill pill-pass">0 Passed</span>
+                <span id="statWarnings" class="stat-pill pill-warn">0 Warnings</span>
+                <span id="statFailed" class="stat-pill pill-fail">0 Critical</span>
+                <span id="statWords" class="stat-pill pill-neutral">0 HTML Words</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="score-actions">
+            <button id="jumpFixKitBtn" type="button" class="btn-primary btn-sm">Open Fix Kit ↓</button>
+            <button id="copyMarkdownBtn" type="button" class="btn-outline btn-sm">Copy Markdown Report</button>
+            <button id="copyJsonBtn" type="button" class="btn-outline btn-sm">Copy JSON</button>
+          </div>
+        </div>
+
+        <!-- 6-Bot AI Crawler Matrix -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>AI Crawler Access Matrix (<code>robots.txt</code>)</h3>
+              <p class="card-desc">
+                Shows whether live AI search citation bots and LLM training crawlers are allowed at root path <code>/</code>.
+              </p>
+            </div>
+            <span id="robotsSourcePill" class="meta-chip">--</span>
+          </div>
+          <div id="botMatrixGrid" class="bot-grid"></div>
+        </div>
+
+        <!-- 12-Point Diagnostic Breakdown -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>12-Point AEO &amp; Extractability Checklist</h3>
+              <p class="card-desc">Deterministic technical checks across crawler access, structured entities, and raw HTML readability.</p>
+            </div>
+            <div class="filter-pills" id="checkFilters">
+              <button type="button" class="filter-btn active" data-filter="all">All (12)</button>
+              <button type="button" class="filter-btn" data-filter="issues">Needs Fix</button>
+              <button type="button" class="filter-btn" data-filter="pass">Passed</button>
+            </div>
+          </div>
+          <div id="checksList" class="checks-list"></div>
+        </div>
+
+        <!-- One-Click Fix Kit Workbench (Core Feature 2) -->
+        <div id="fix-kit-section" class="card fixkit-card">
+          <div class="card-header">
+            <div>
+              <h3>One-Click AEO Fix Kit (Ready to Deploy)</h3>
+              <p class="card-desc">
+                Auto-populated from your live metadata and XML sitemap. Edit inline, copy, or download and drop into your site root.
+              </p>
+            </div>
+          </div>
+
+          <div class="fixkit-tabs" role="tablist" aria-label="Fix Kit file selector">
+            <button type="button" class="fix-tab active" data-fix-tab="llms" role="tab" aria-selected="true">
+              1. llms.txt
+            </button>
+            <button type="button" class="fix-tab" data-fix-tab="robots" role="tab" aria-selected="false">
+              2. robots.txt (AI Policy)
+            </button>
+            <button type="button" class="fix-tab" data-fix-tab="jsonld" role="tab" aria-selected="false">
+              3. JSON-LD Schema
+            </button>
+          </div>
+
+          <!-- Policy switcher visible only on robots.txt tab -->
+          <div id="robotsPolicyBar" class="policy-bar hidden">
+            <span class="policy-label">Choose AI Crawler Strategy:</span>
+            <label class="policy-option">
+              <input type="radio" name="robotsPolicy" value="search_only" checked />
+              <span>Allow AI Search Citations, Block Model Training (Recommended)</span>
+            </label>
+            <label class="policy-option">
+              <input type="radio" name="robotsPolicy" value="allow_all" />
+              <span>Allow All AI Crawlers (Max Visibility)</span>
+            </label>
+          </div>
+
+          <div class="workbench">
+            <div class="workbench-toolbar">
+              <span id="fixKitFilename" class="filename-tag">/llms.txt</span>
+              <div class="workbench-actions">
+                <button id="copyFixBtn" type="button" class="btn-outline btn-xs">Copy Code</button>
+                <button id="downloadFixBtn" type="button" class="btn-primary btn-xs">Download File</button>
+              </div>
+            </div>
+            <textarea
+              id="fixKitEditor"
+              class="code-editor"
+              rows="16"
+              spellcheck="false"
+              aria-label="Editable Fix Kit code output"
+            ></textarea>
+            <div id="fixKitFootNote" class="workbench-note">
+              Upload this file to the root directory of your domain so it serves as plain text at <code>/llms.txt</code>.
+            </div>
+          </div>
+        </div>
+
+        <!-- Transparent Upcoming Pro Pack Demand Validator (Non-blocking, No Fake Paywall) -->
+        <div class="card pro-banner">
+          <div>
+            <span class="pro-eyebrow">Coming Soon — One-Time Pack ($9, No Subscription)</span>
+            <h3>Need a 250-Page <code>llms-full.txt</code> Crawl &amp; Weekly Bot Alert?</h3>
+            <p class="card-desc">
+              Our 12-point audit and standard Fix Kit above stay 100% free forever. We are building a one-time $9 deep crawler for large documentation sites and multi-page schema validation.
+            </p>
+          </div>
+          <div class="pro-cta-box">
+            <button id="proInterestBtn" type="button" class="btn-outline">
+              Vote for $9 Deep Pack
+            </button>
+            <span id="proInterestMsg" class="pro-msg"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Static Value Props & Comparison Table (SEO & AI Extractability) -->
+    <section class="info-section">
+      <div class="container">
+        <h2>Why Use AEO Audit Kit Instead of Gated SEO Suites?</h2>
+        <div class="comparison-wrap">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>AEO Audit Kit (Free)</th>
+                <th>Typical AI Visibility SaaS</th>
+                <th>Basic llms.txt Generators</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Zero-login homepage audit</td>
+                <td><strong>Yes (Instant 3s report)</strong></td>
+                <td>Often redirects to signup wall</td>
+                <td>Generates text only, no audit</td>
+              </tr>
+              <tr>
+                <td>6-Bot AI Crawler Matrix (<code>robots.txt</code>)</td>
+                <td><strong>Included (Search vs. Training split)</strong></td>
+                <td>Buried in paid plans ($89+/mo)</td>
+                <td>Not checked</td>
+              </tr>
+              <tr>
+                <td>SPA Empty-Shell &amp; JSON-LD Syntax Check</td>
+                <td><strong>Included (12 deterministic rules)</strong></td>
+                <td>Partial</td>
+                <td>Not checked</td>
+              </tr>
+              <tr>
+                <td>Editable Fix Kit (<code>llms.txt</code> + <code>robots.txt</code> + Schema)</td>
+                <td><strong>1-Click Copy &amp; Download ($0)</strong></td>
+                <td>Manual recommendations only</td>
+                <td><code>llms.txt</code> only</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Direct-Answer FAQ Section (High AEO Extractability) -->
+    <section id="faq" class="faq-section">
+      <div class="container">
+        <h2>Frequently Asked Questions About AEO &amp; <code>llms.txt</code></h2>
+        <div class="faq-grid">
+          <article class="faq-item">
+            <h3>What is an AEO (Answer Engine Optimization) audit?</h3>
+            <p>
+              An AEO audit verifies whether AI search engines like ChatGPT Search, Perplexity, Claude, and Google AI Overviews can crawl your pages, parse structured entity data (JSON-LD), and extract concise answers without hitting bot blocks or empty JavaScript shells.
+            </p>
+          </article>
+          <article class="faq-item">
+            <h3>Do I need both <code>robots.txt</code> and <code>llms.txt</code>?</h3>
+            <p>
+              Yes. <code>robots.txt</code> enforces crawler permissions (letting you allow live citation bots while blocking training scrapers), whereas <code>llms.txt</code> provides a clean Markdown directory pointing AI assistants directly to your most important product, pricing, and documentation URLs.
+            </p>
+          </article>
+          <article class="faq-item">
+            <h3>How do I allow ChatGPT Search citations without allowing model training?</h3>
+            <p>
+              OpenAI uses separate crawlers: allow <code>OAI-SearchBot</code> for live search citations and disallow <code>GPTBot</code> to opt out of pre-training datasets. Switch to Tab 2 in our Fix Kit to copy the exact split-policy template.
+            </p>
+          </article>
+          <article class="faq-item">
+            <h3>Why do client-rendered SPAs often fail AI readiness checks?</h3>
+            <p>
+              Many lightweight AI fetchers read raw HTML responses without executing heavy client-side JavaScript bundles. If your initial HTML only renders an empty <code>&lt;div id="root"&gt;</code>, AI answer engines cannot extract your copy, pricing, or FAQs.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>AEO Audit Kit</strong> — Deterministic Answer Engine Readiness Auditor &amp; Fix Kit Generator.
+        Updated <time datetime="2026-12-23">December 23, 2026</time>.
+      </p>
+      <p class="footer-links">
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/robots.txt">robots.txt</a>
+        <a href="/sitemap.xml">sitemap.xml</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
