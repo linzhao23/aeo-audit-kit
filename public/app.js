@@ -1,6 +1,6 @@
 /**
  * public/app.js
- * Client-side controller for AEO Audit Kit (zero dependencies, XSS-safe DOM updates).
+ * Client-side controller for AEO Audit Kit (zero dependencies, XSS-safe DOM updates, v1.0.1).
  */
 
 const uiState = {
