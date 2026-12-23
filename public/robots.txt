@@ -10,4 +10,4 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
-Sitemap: https://aeo-audit-kit.workers.dev/sitemap.xml
+Sitemap: https://aeo-audit-kit.1159882124.workers.dev/sitemap.xml

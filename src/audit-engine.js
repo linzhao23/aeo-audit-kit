@@ -5,7 +5,7 @@
  */
 
 const USER_AGENT =
-  "AEOAuditKitBot/1.0 (+https://aeo-audit-kit.workers.dev; deterministic AEO checker)";
+  "AEOAuditKitBot/1.0 (+https://aeo-audit-kit.1159882124.workers.dev; deterministic AEO checker)";
 
 const AI_BOTS = [
   {
