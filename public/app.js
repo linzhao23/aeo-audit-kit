@@ -263,7 +263,17 @@ async function executeAudit(rawUrl) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ url: trimmed })
     });
-    const data = await res.json();
+    const rawText = await res.text();
+    let data = null;
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      throw new Error(
+        res.status === 503
+          ? "The target site was too large or slow for edge analysis right now. Please retry or try a simpler URL."
+          : `Audit service returned an unexpected response (HTTP ${res.status}).`
+      );
+    }
 
     if (!res.ok) {
       throw new Error(data?.error || `Audit failed with HTTP ${res.status}`);

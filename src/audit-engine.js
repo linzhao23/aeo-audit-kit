@@ -457,75 +457,103 @@ function extractSitemapLocs(xmlText) {
 }
 
 /**
+ * Fast linear tag-block stripper (avoids regex backtracking on huge HTML pages in Workers 10ms CPU budget).
+ */
+function stripTagBlocks(html, tagName) {
+  const lower = html.toLowerCase();
+  const openToken = `<${tagName}`;
+  const closeToken = `</${tagName}>`;
+  let out = "";
+  let cursor = 0;
+
+  while (cursor < html.length) {
+    const start = lower.indexOf(openToken, cursor);
+    if (start === -1) {
+      out += html.slice(cursor);
+      break;
+    }
+    const nextChar = lower[start + openToken.length];
+    if (nextChar && nextChar !== ">" && nextChar !== " " && nextChar !== "\t" && nextChar !== "\n" && nextChar !== "\r" && nextChar !== "/") {
+      out += html.slice(cursor, start + openToken.length);
+      cursor = start + openToken.length;
+      continue;
+    }
+    out += html.slice(cursor, start) + " ";
+    const end = lower.indexOf(closeToken, start + openToken.length);
+    if (end === -1) {
+      break;
+    }
+    cursor = end + closeToken.length;
+  }
+  return out;
+}
+
+/**
  * Parse HTML for structured data, semantic hierarchy, answerability, and internal links.
+ * Optimized for Cloudflare Workers 10ms CPU budget by scoping head regexes and using linear stripping.
  */
 function analyzeHtml(html, finalUrl) {
   const source = String(html || "");
   const parsedBase = new URL(finalUrl);
+  const lowerSource = source.toLowerCase();
 
-  const titleMatch = source.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  // Slice <head> once so title/meta/canonical lookups run on ~10-20KB instead of full HTML
+  const headEndIdx = lowerSource.indexOf("</head>");
+  const headHtml = headEndIdx !== -1 ? source.slice(0, headEndIdx + 7) : source.slice(0, 24000);
+
+  const titleMatch = headHtml.match(/<title[^>]*>([^<]{0,300})<\/title>/i);
   const title = titleMatch ? decodeHtmlEntities(titleMatch[1]) : "";
 
-  const getMeta = (attr, value) => {
-    const r1 = new RegExp(
-      `<meta[^>]*${attr}=["']${value}["'][^>]*content=["']([\\s\\S]*?)["'][^>]*>`,
-      "i"
-    );
-    const r2 = new RegExp(
-      `<meta[^>]*content=["']([\\s\\S]*?)["'][^>]*${attr}=["']${value}["'][^>]*>`,
-      "i"
-    );
-    const m = source.match(r1) || source.match(r2);
-    return m ? decodeHtmlEntities(m[1]) : "";
-  };
+  const metaTags = headHtml.match(/<meta\b[^>]{1,600}>/gi) || [];
+  const metaMap = new Map();
+  for (const tag of metaTags) {
+    const contentMatch = tag.match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    if (!contentMatch) continue;
+    const contentVal = decodeHtmlEntities(contentMatch[1] ?? contentMatch[2] ?? "");
+    const nameMatch = tag.match(/\b(?:name|property)\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    if (!nameMatch) continue;
+    const key = (nameMatch[1] ?? nameMatch[2] ?? "").toLowerCase().trim();
+    if (key && !metaMap.has(key)) metaMap.set(key, contentVal);
+  }
 
-  const description = getMeta("name", "description");
-  const ogTitle = getMeta("property", "og:title");
-  const ogDescription = getMeta("property", "og:description");
-  const ogImage = getMeta("property", "og:image");
-  const ogType = getMeta("property", "og:type");
-  const authorMeta = getMeta("name", "author");
+  const description = metaMap.get("description") || "";
+  const ogTitle = metaMap.get("og:title") || "";
+  const ogDescription = metaMap.get("og:description") || "";
+  const ogImage = metaMap.get("og:image") || "";
+  const ogType = metaMap.get("og:type") || "";
+  const authorMeta = metaMap.get("author") || "";
   const modifiedMeta =
-    getMeta("property", "article:modified_time") ||
-    getMeta("property", "article:published_time");
+    metaMap.get("article:modified_time") || metaMap.get("article:published_time") || "";
 
-  const canonicalMatch =
-    source.match(/<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["'][^>]*>/i) ||
-    source.match(/<link[^>]*href=["']([^"']+)["'][^>]*rel=["']canonical["'][^>]*>/i);
-  const canonical = canonicalMatch ? decodeHtmlEntities(canonicalMatch[1]) : "";
-
-  // Headings
-  const extractTags = (tag) => {
-    const items = [];
-    const re = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "gi");
-    let m;
-    while ((m = re.exec(source)) !== null && items.length < 40) {
-      const cleaned = stripTags(m[1]);
-      if (cleaned) items.push(cleaned);
+  let canonical = "";
+  const linkTags = headHtml.match(/<link\b[^>]{1,500}>/gi) || [];
+  for (const tag of linkTags) {
+    if (/\brel\s*=\s*(?:"canonical"|'canonical')/i.test(tag)) {
+      const hrefMatch = tag.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+      if (hrefMatch) {
+        canonical = decodeHtmlEntities(hrefMatch[1] ?? hrefMatch[2] ?? "");
+        break;
+      }
     }
-    return items;
-  };
+  }
 
-  const h1s = extractTags("h1");
-  const h2s = extractTags("h2");
-  const h3s = extractTags("h3");
-
-  // Question-style headings (strong AEO answer-capsule signal)
-  const questionHeadings = [...h2s, ...h3s].filter((h) =>
-    /\?$|^(what|how|why|when|where|who|which|can|does|is|are)\b/i.test(h)
-  );
-
-  // JSON-LD Structured Data parsing
+  // JSON-LD Structured Data parsing (fast indexOf scan — zero regex backtracking)
   const jsonLdScripts = [];
   const jsonLdTypes = new Set();
   let jsonLdErrors = 0;
   let hasDateInSchema = false;
 
-  const ldRegex = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
-  let ldMatch;
-  while ((ldMatch = ldRegex.exec(source)) !== null) {
-    const rawJson = ldMatch[1].trim();
-    if (!rawJson) continue;
+  let ldPos = 0;
+  while (ldPos < lowerSource.length) {
+    const found = lowerSource.indexOf("application/ld+json", ldPos);
+    if (found === -1) break;
+    const tagClose = source.indexOf(">", found);
+    if (tagClose === -1) break;
+    const scriptClose = lowerSource.indexOf("</script>", tagClose);
+    if (scriptClose === -1) break;
+    const rawJson = source.slice(tagClose + 1, scriptClose).trim();
+    ldPos = scriptClose + 9;
+    if (!rawJson || rawJson.length > 50000) continue;
     try {
       const parsed = JSON.parse(rawJson);
       jsonLdScripts.push(parsed);
@@ -551,30 +579,51 @@ function analyzeHtml(html, finalUrl) {
     }
   }
 
-  // Visible text extraction (strip scripts, styles, noscript, svg)
-  const bodyMatch = source.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-  const bodyHtml = bodyMatch ? bodyMatch[1] : source;
-  const cleanedBody = bodyHtml
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<svg[\s\S]*?<\/svg>/gi, " ")
-    .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
-    .replace(/<!--[\s\S]*?-->/g, " ");
-  const visibleText = stripTags(cleanedBody);
+  // Extract body slice and strip script/style/svg/noscript linearly (O(n), zero backtracking)
+  const bodyOpenIdx = lowerSource.indexOf("<body");
+  const bodySlice =
+    bodyOpenIdx !== -1 ? source.slice(bodyOpenIdx, bodyOpenIdx + 100000) : source.slice(0, 100000);
+
+  let cleanedBody = stripTagBlocks(bodySlice, "script");
+  cleanedBody = stripTagBlocks(cleanedBody, "style");
+  cleanedBody = stripTagBlocks(cleanedBody, "svg");
+  cleanedBody = stripTagBlocks(cleanedBody, "noscript");
+
+  // Headings (bounded scan on cleaned body without scripts/svgs)
+  const extractTags = (tag) => {
+    const items = [];
+    const re = new RegExp(`<${tag}\\b[^>]*>([\\s\\S]{1,400}?)<\\/${tag}>`, "gi");
+    let m;
+    while ((m = re.exec(cleanedBody)) !== null && items.length < 30) {
+      const cleaned = stripTags(m[1]);
+      if (cleaned) items.push(cleaned);
+    }
+    return items;
+  };
+
+  const h1s = extractTags("h1");
+  const h2s = extractTags("h2");
+  const h3s = extractTags("h3");
+
+  const questionHeadings = [...h2s, ...h3s].filter((h) =>
+    /\?$|^(what|how|why|when|where|who|which|can|does|is|are)\b/i.test(h)
+  );
+
+  const visibleText = stripTags(cleanedBody.slice(0, 65000));
   const wordCount = visibleText ? visibleText.split(/\s+/).filter(Boolean).length : 0;
 
   const hasListOrTable = /<(ul|ol|table|dl)[\s>]/i.test(cleanedBody);
   const hasTimeTag = /<time[\s>]/i.test(cleanedBody);
   const looksLikeSpaShell =
     wordCount < 120 &&
-    /<div[^>]+id=["'](root|app|__next|__nuxt)["'][^>]*>/i.test(source);
+    /<div[^>]+id=["'](root|app|__next|__nuxt)["'][^>]*>/i.test(bodySlice.slice(0, 6000));
 
-  // Extract internal same-origin links as fallback for llms.txt generation
+  // Extract internal same-origin links from cleaned body (fast bounded scan)
   const internalLinks = [];
   const seenHref = new Set();
-  const aRegex = /<a[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  const aRegex = /<a\b[^>]{0,300}\bhref=["']([^"'#]{1,250})["'][^>]{0,200}>([^<]{0,120})/gi;
   let aMatch;
-  while ((aMatch = aRegex.exec(source)) !== null && internalLinks.length < 30) {
+  while ((aMatch = aRegex.exec(cleanedBody)) !== null && internalLinks.length < 25) {
     const rawHref = aMatch[1].trim();
     if (/^(mailto:|tel:|javascript:)/i.test(rawHref)) continue;
     try {
@@ -588,7 +637,7 @@ function analyzeHtml(html, finalUrl) {
       const key = resolved.toString();
       if (seenHref.has(key) || resolved.pathname === "/") continue;
       seenHref.add(key);
-      const anchorText = stripTags(aMatch[2]).slice(0, 80);
+      const anchorText = decodeHtmlEntities(aMatch[2]).slice(0, 80);
       internalLinks.push({ url: key, label: anchorText || slugToTitle(resolved.pathname) });
     } catch {
       // ignore invalid href
@@ -850,12 +899,12 @@ export async function runAeoAudit(rawUrl) {
   const targetUrl = normalizeAndValidateUrl(rawUrl);
   const origin = targetUrl.origin;
 
-  // Fetch homepage, robots.txt, llms.txt, and default sitemap.xml in parallel
+  // Fetch homepage, robots.txt, llms.txt, and default sitemap.xml in parallel (CPU-lean bounded streams)
   const [pageRes, robotsRes, llmsRes, defaultSitemapRes] = await Promise.all([
-    safeFetchText(targetUrl.toString(), { maxBytes: 300000, timeoutMs: 8000 }),
-    safeFetchText(`${origin}/robots.txt`, { maxBytes: 65536, timeoutMs: 6000 }),
-    safeFetchText(`${origin}/llms.txt`, { maxBytes: 65536, timeoutMs: 6000 }),
-    safeFetchText(`${origin}/sitemap.xml`, { maxBytes: 262144, timeoutMs: 6000 })
+    safeFetchText(targetUrl.toString(), { maxBytes: 140000, timeoutMs: 7000 }),
+    safeFetchText(`${origin}/robots.txt`, { maxBytes: 32768, timeoutMs: 5000 }),
+    safeFetchText(`${origin}/llms.txt`, { maxBytes: 32768, timeoutMs: 5000 }),
+    safeFetchText(`${origin}/sitemap.xml`, { maxBytes: 65536, timeoutMs: 5000 })
   ]);
 
   if (!pageRes.ok && !pageRes.text) {
@@ -885,7 +934,7 @@ export async function runAeoAudit(rawUrl) {
     : { isSitemapIndex: false, locs: [] };
 
   if (!sitemapFound && robotsData.sitemaps.length > 0) {
-    const altRes = await safeFetchText(robotsData.sitemaps[0], { maxBytes: 262144, timeoutMs: 5000 });
+    const altRes = await safeFetchText(robotsData.sitemaps[0], { maxBytes: 65536, timeoutMs: 4500 });
     if (altRes.ok && /<(urlset|sitemapindex)[\s>]/i.test(altRes.text)) {
       sitemapFound = true;
       sitemapInfo = extractSitemapLocs(altRes.text);
@@ -895,7 +944,7 @@ export async function runAeoAudit(rawUrl) {
   // If sitemap is an index, pull the first child sitemap to enrich llms.txt links
   let sitemapUrls = sitemapInfo.locs;
   if (sitemapFound && sitemapInfo.isSitemapIndex && sitemapInfo.locs.length > 0) {
-    const childRes = await safeFetchText(sitemapInfo.locs[0], { maxBytes: 200000, timeoutMs: 4500 });
+    const childRes = await safeFetchText(sitemapInfo.locs[0], { maxBytes: 40000, timeoutMs: 4000 });
     if (childRes.ok && /<urlset[\s>]/i.test(childRes.text)) {
       const childInfo = extractSitemapLocs(childRes.text);
       if (childInfo.locs.length > 0) sitemapUrls = childInfo.locs;
