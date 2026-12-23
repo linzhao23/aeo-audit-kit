@@ -6,6 +6,35 @@
 
 import { runAeoAudit } from "./audit-engine.js";
 
+const ROBOTS_TXT = `User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+Sitemap: https://aeo-audit-kit.1159882124.workers.dev/sitemap.xml
+`;
+
+const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://aeo-audit-kit.1159882124.workers.dev/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
+`;
+
 function jsonResponse(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
     status,
@@ -20,6 +49,31 @@ function jsonResponse(payload, status = 200) {
 export default {
   async fetch(request, env, _ctx) {
     const url = new URL(request.url);
+
+    // Explicit crawler metadata routes with structured logging for Search Console diagnostics
+    if (url.pathname === "/robots.txt" || url.pathname === "/sitemap.xml") {
+      const isRobots = url.pathname === "/robots.txt";
+      console.log(
+        JSON.stringify({
+          event: "crawler_file_served",
+          path: url.pathname,
+          method: request.method,
+          userAgent: (request.headers.get("user-agent") || "").slice(0, 160),
+          colo: request.cf?.colo || "unknown"
+        })
+      );
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+      }
+      return new Response(request.method === "HEAD" ? null : isRobots ? ROBOTS_TXT : SITEMAP_XML, {
+        status: 200,
+        headers: {
+          "Content-Type": isRobots ? "text/plain; charset=utf-8" : "application/xml; charset=utf-8",
+          "Cache-Control": "public, max-age=300",
+          "X-Content-Type-Options": "nosniff"
+        }
+      });
+    }
 
     // Health check endpoint
     if (url.pathname === "/api/health") {
