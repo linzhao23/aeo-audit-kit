@@ -1,12 +1,12 @@
 # AEO Audit Kit — Free AEO Audit Tool & `llms.txt` Generator
 
 <p align="center">
-  <a href="https://aeo-audit-kit.1159882124.workers.dev/">
+  <a href="https://aeo.leanutils.com/">
     <img src="https://img.shields.io/badge/Live_Tool-Try_Free_AEO_Audit-0f62fe?style=for-the-badge" alt="Try Free AEO Audit" />
   </a>
 </p>
 
-**Live Tool:** [https://aeo-audit-kit.1159882124.workers.dev/](https://aeo-audit-kit.1159882124.workers.dev/)
+**Live Tool:** [https://aeo.leanutils.com/](https://aeo.leanutils.com/)
 
 A fast, zero-login **Answer Engine Optimization (AEO)** auditor and one-click Fix Kit generator built on **Cloudflare Workers + Static Assets** (`$0` API cost).
 
@@ -42,4 +42,4 @@ npm run deploy
 **AEO Audit Kit** 是一个零登录、零 LLM API 成本的英文出海工具站，基于 **Cloudflare Workers + Static Assets** 免费部署：
 - 输入任意网址 3 秒直出 **12 项 AEO 就绪度评分** 与 **6 大 AI 爬虫权限矩阵**（`OAI-SearchBot`、`PerplexityBot`、`GPTBot`、`ClaudeBot` 等）；
 - 一键生成可在线编辑与下载的 **`llms.txt` + “允许引用但禁止训练” `robots.txt` + `JSON-LD` 修复三件套**。
-- 在线访问：[https://aeo-audit-kit.1159882124.workers.dev/](https://aeo-audit-kit.1159882124.workers.dev/)
+- 在线访问：[https://aeo.leanutils.com/](https://aeo.leanutils.com/)

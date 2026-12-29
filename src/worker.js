@@ -21,13 +21,13 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
-Sitemap: https://aeo-audit-kit.1159882124.workers.dev/sitemap.xml
+Sitemap: https://aeo.leanutils.com/sitemap.xml
 `;
 
 const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://aeo-audit-kit.1159882124.workers.dev/</loc>
+    <loc>https://aeo.leanutils.com/</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
