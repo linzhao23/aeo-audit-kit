@@ -1,10 +1,11 @@
 # AEO Audit Kit
 
-> Free zero-login Answer Engine Optimization (AEO) auditor, 6-bot AI crawler permission checker, and one-click llms.txt, robots.txt, and JSON-LD Fix Kit generator.
+> Free zero-login Answer Engine Optimization (AEO) auditor, 6-bot AI crawler permission checker, and standalone llms.txt file generator.
 
 Canonical URL: https://aeo.leanutils.com/
 
 ## Core Tools
 - [Free AEO Readiness Auditor](https://aeo.leanutils.com/#audit-tool): Run an instant 12-point AEO audit on any public website URL with zero signup
+- [Free llms.txt File Generator](https://aeo.leanutils.com/llms-txt-file-generator): Auto-extract metadata from any URL or visually build, validate, and download a spec-compliant llms.txt file
 - [One-Click Fix Kit Generator](https://aeo.leanutils.com/#fix-kit-section): Generate spec-compliant llms.txt, split-policy AI robots.txt, and JSON-LD starter schema
 - [AEO & llms.txt FAQ](https://aeo.leanutils.com/#faq): Concise technical answers on OAI-SearchBot, GPTBot, SPA extractability, and structured data

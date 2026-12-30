@@ -126,7 +126,8 @@ code {
   font-weight: 600;
 }
 
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-links a.is-current {
   color: var(--accent);
 }
 
@@ -858,3 +859,246 @@ code {
     align-items: flex-start;
   }
 }
+
+/* Standalone llms.txt File Generator Page (/llms-txt-file-generator) */
+.gen-hero {
+  padding: 42px 0 34px;
+}
+
+.preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.preset-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.gen-preset.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.gen-status {
+  max-width: 680px;
+  margin: 14px auto 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.gen-status.is-ok {
+  background: var(--pass-bg);
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+.gen-status.is-err {
+  background: var(--fail-bg);
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.gen-workspace {
+  padding: 32px 0 18px;
+}
+
+.gen-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.gen-preview-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: sticky;
+  top: 76px;
+}
+
+.gen-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.gen-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.gen-field label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.gen-field input,
+.gen-field textarea,
+.gen-sec-card input {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+}
+
+.gen-field input:focus,
+.gen-field textarea:focus,
+.gen-sec-card input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.gen-sections-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 14px;
+  margin-bottom: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.gen-sections-head h3 {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.gen-sections-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gen-sec-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gen-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gen-sec-head input {
+  background: var(--surface);
+  font-weight: 700;
+}
+
+.gen-sec-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.gen-links-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gen-link-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gen-link-top {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) 28px;
+  gap: 6px;
+  align-items: center;
+}
+
+.gen-del-btn {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.gen-del-btn:hover {
+  border-color: var(--fail);
+  color: var(--fail);
+  background: var(--fail-bg);
+}
+
+.spec-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.spec-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.spec-pill.is-pass {
+  background: var(--pass-bg);
+  color: var(--pass);
+}
+
+.spec-pill.is-warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.gen-cta-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .gen-grid {
+    grid-template-columns: 1fr;
+  }
+  .gen-preview-col {
+    position: static;
+  }
+  .gen-link-top {
+    grid-template-columns: 1fr;
+  }
+}
+

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free llms.txt File Generator — Build Spec-Compliant llms.txt | AEO Audit Kit</title>
+  <meta
+    name="description"
+    content="Free zero-login llms.txt file generator. Auto-generate a spec-compliant llms.txt from any live URL or build one visually with presets, live syntax validation, and 1-click download."
+  />
+  <link rel="canonical" href="https://aeo.leanutils.com/llms-txt-file-generator" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free llms.txt File Generator — Build Spec-Compliant llms.txt" />
+  <meta
+    property="og:description"
+    content="Create, validate, and download a clean llms.txt file for ChatGPT, Perplexity, and Claude in seconds. Zero signup required."
+  />
+  <meta property="og:url" content="https://aeo.leanutils.com/llms-txt-file-generator" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Free llms.txt File Generator",
+        "url": "https://aeo.leanutils.com/llms-txt-file-generator",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "All",
+        "dateModified": "2026-12-30",
+        "description": "Free zero-login llms.txt file generator supporting live URL extraction, visual section editing, 4 industry presets, real-time spec validation, and one-click download.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is an llms.txt file?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "An llms.txt file is a lightweight Markdown index placed at the root of your website (/llms.txt) that gives AI assistants like ChatGPT, Claude, and Perplexity a clean summary of your site and direct links to your key documentation, pricing, and product pages."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where should I upload my generated llms.txt file?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Place llms.txt directly in your website's public root directory (such as /public/llms.txt in Next.js, Vite, or Cloudflare Workers Static Assets) so it is publicly accessible at https://yourdomain.com/llms.txt with Content-Type text/plain or text/markdown."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does llms.txt replace robots.txt or sitemap.xml?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. robots.txt controls crawler permissions, sitemap.xml lists all indexable URLs for search engines, and llms.txt acts as a human-curated Markdown briefing pointing AI models to your highest-value pages."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How long should an llms.txt file be?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Keep your primary /llms.txt concise—typically under 20 KB with 10 to 30 high-priority links grouped into clear H2 sections. For large documentation libraries, link to a companion /llms-full.txt file."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span class="brand-name">AEO Audit Kit</span>
+        <span class="brand-tag">Free Tool</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/">AEO Auditor</a>
+        <a href="/llms-txt-file-generator" aria-current="page" class="is-current">llms.txt Generator</a>
+        <a href="#spec-guide">Spec &amp; Guide</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero + Live URL Auto-Fill Bar -->
+    <section class="hero gen-hero">
+      <div class="container hero-inner">
+        <div class="hero-pill">Zero Signup | Live URL Extraction + Visual Builder | Instant Download</div>
+        <h1>Free <span>llms.txt File Generator</span></h1>
+        <p class="hero-subtitle">
+          Create a clean, spec-compliant <code>/llms.txt</code> Markdown file for ChatGPT, Claude, and Perplexity in seconds. Auto-extract metadata from any live site or build manually with ready-made templates.
+        </p>
+
+        <form id="autofillForm" class="audit-form" novalidate>
+          <label for="autofillUrl" class="sr-only">Website URL to auto-extract llms.txt</label>
+          <input
+            id="autofillUrl"
+            type="url"
+            inputmode="url"
+            autocomplete="url"
+            placeholder="Optional: paste a live URL (e.g. https://leanutils.com) to auto-fill"
+          />
+          <button id="autofillBtn" type="submit" class="btn-primary">
+            <span class="btn-text">Auto-Fill from URL</span>
+            <span class="btn-spinner hidden" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <div class="preset-bar" aria-label="Load starter preset">
+          <span class="preset-label">Starter Presets:</span>
+          <button type="button" class="sample-chip gen-preset active" data-preset="saas">SaaS / Web App</button>
+          <button type="button" class="sample-chip gen-preset" data-preset="ecommerce">E-Commerce Store</button>
+          <button type="button" class="sample-chip gen-preset" data-preset="docs">Docs / Open Source</button>
+          <button type="button" class="sample-chip gen-preset" data-preset="directory">Tool Directory</button>
+        </div>
+
+        <div id="autofillStatus" class="gen-status hidden" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 2-Column Visual Builder + Live Preview Workbench -->
+    <section class="gen-workspace" aria-label="llms.txt interactive generator">
+      <div class="container gen-grid">
+        <!-- Left: Visual Form Builder -->
+        <div class="card gen-form-card">
+          <div class="card-header">
+            <div>
+              <h2>1. Configure Your Site Details</h2>
+              <p class="card-desc">Every change updates your <code>llms.txt</code> preview and spec checklist in real time.</p>
+            </div>
+          </div>
+
+          <div class="gen-fields">
+            <div class="gen-field">
+              <label for="genSiteName">Site / Product Name (<code># H1</code>)</label>
+              <input id="genSiteName" type="text" value="Acme Analytics" />
+            </div>
+
+            <div class="gen-field">
+              <label for="genOrigin">Canonical Site URL</label>
+              <input id="genOrigin" type="url" value="https://acme-analytics.example" />
+            </div>
+
+            <div class="gen-field">
+              <label for="genSummary">Concise Summary (<code>&gt; Blockquote</code>)</label>
+              <textarea id="genSummary" rows="3">Privacy-first web analytics platform helping SaaS and e-commerce teams track real-time traffic, conversions, and Core Web Vitals without cookies.</textarea>
+            </div>
+
+            <div class="gen-field">
+              <label for="genDetails">Optional Key Facts (1-2 plain lines, optional)</label>
+              <textarea id="genDetails" rows="2">Pricing starts at $0/month for up to 10,000 events. Full REST API and GDPR-compliant EU hosting included.</textarea>
+            </div>
+          </div>
+
+          <div class="gen-sections-head">
+            <h3>Curated Sections &amp; Links (<code>## H2</code>)</h3>
+            <button id="addSectionBtn" type="button" class="btn-outline btn-xs">+ Add Section</button>
+          </div>
+          <div id="sectionsEditor" class="gen-sections-list"></div>
+        </div>
+
+        <!-- Right: Spec Validator + Dark Code Workbench -->
+        <div class="gen-preview-col">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>2. Live <code>llms.txt</code> Output</h2>
+                <p class="card-desc">Edit directly below or copy/download as a UTF-8 plain text file.</p>
+              </div>
+              <span id="byteCounter" class="meta-chip">0.0 KB</span>
+            </div>
+
+            <!-- 5-Point Spec Validation Checklist -->
+            <div id="specChecks" class="spec-checks" aria-label="llms.txt specification checks"></div>
+
+            <div class="workbench">
+              <div class="workbench-toolbar">
+                <span class="filename-tag">/llms.txt</span>
+                <div class="workbench-actions">
+                  <button id="copyLlmsBtn" type="button" class="btn-outline btn-xs">Copy llms.txt</button>
+                  <button id="downloadLlmsBtn" type="button" class="btn-primary btn-xs">Download llms.txt</button>
+                </div>
+              </div>
+              <textarea
+                id="llmsOutput"
+                class="code-editor"
+                rows="20"
+                spellcheck="false"
+                aria-label="Generated llms.txt file content"
+              ></textarea>
+              <div id="genActionNote" class="workbench-note">
+                Drop this file at <code>/public/llms.txt</code> (or your web root) so AI crawlers can fetch <code>https://yourdomain.com/llms.txt</code>.
+              </div>
+            </div>
+          </div>
+
+          <!-- Internal Cross-Link to Full 12-Point AEO Audit -->
+          <div class="card pro-banner gen-audit-cta">
+            <div>
+              <span class="pro-eyebrow">Next Step — Verify Live Deployment</span>
+              <h3>Already uploaded <code>/llms.txt</code>? Test all 6 AI crawlers now.</h3>
+              <p class="card-desc">
+                Run our free 12-point AEO Readiness Auditor to confirm <code>OAI-SearchBot</code>, <code>PerplexityBot</code>, and <code>ClaudeBot</code> can reach your page without blocks.
+              </p>
+            </div>
+            <div>
+              <a href="/" class="btn-primary gen-cta-link">Run Free AEO Audit &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Static SSR Specification & Comparison Table -->
+    <section id="spec-guide" class="info-section">
+      <div class="container">
+        <h2>How <code>llms.txt</code> Compares to <code>robots.txt</code> and <code>sitemap.xml</code></h2>
+        <div class="comparison-wrap">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Format</th>
+                <th>Primary Audience</th>
+                <th>What Job It Does</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>/llms.txt</code></td>
+                <td>Markdown (<code>text/plain</code>)</td>
+                <td><strong>AI Assistants &amp; LLMs</strong> (ChatGPT, Claude, Perplexity)</td>
+                <td>Provides a concise human-curated summary and annotated links to your highest-value pages.</td>
+              </tr>
+              <tr>
+                <td><code>/robots.txt</code></td>
+                <td>Crawler Directives</td>
+                <td>Search &amp; AI Bots</td>
+                <td>Explicitly allows or blocks specific crawlers (e.g., allow <code>OAI-SearchBot</code>, block <code>GPTBot</code>).</td>
+              </tr>
+              <tr>
+                <td><code>/sitemap.xml</code></td>
+                <td>XML URL Index</td>
+                <td>Googlebot &amp; Bingbot</td>
+                <td>Lists every canonical URL, last modified date, and crawl priority across your entire site.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 style="margin-top:36px;">Where to Deploy Your <code>llms.txt</code> File (3 Common Stacks)</h2>
+        <div class="faq-grid">
+          <article class="faq-item">
+            <h3>Cloudflare Workers / Pages</h3>
+            <p>
+              Save the file as <code>public/llms.txt</code> (or serve it explicitly in <code>src/worker.js</code> with <code>Content-Type: text/plain; charset=utf-8</code>) and verify HTTP 200 at <code>https://yourdomain.com/llms.txt</code>.
+            </p>
+          </article>
+          <article class="faq-item">
+            <h3>Next.js / Vite / Vercel</h3>
+            <p>
+              Drop the downloaded file straight into your repository's <code>/public/llms.txt</code> folder. Both Vercel and Netlify serve static files in <code>/public</code> from the root URL automatically.
+            </p>
+          </article>
+          <article class="faq-item">
+            <h3>WordPress / Nginx / Apache</h3>
+            <p>
+              Upload <code>llms.txt</code> into your site's web root directory (<code>public_html/llms.txt</code>) alongside <code>robots.txt</code>, and confirm caching plugins do not wrap it in HTML.
+            </p>
+          </article>
+          <article class="faq-item">
+            <h3>Verify After Deploying</h3>
+            <p>
+              Open <code>https://yourdomain.com/llms.txt</code> in an incognito tab to confirm plain text renders cleanly, then run our <a href="/">Free AEO Audit Tool</a> to verify your full AI readiness score.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Static Direct-Answer FAQ -->
+    <section id="faq" class="faq-section">
+      <div class="container">
+        <h2>Frequently Asked Questions About <code>llms.txt</code> Files</h2>
+        <div class="faq-grid">
+          <article class="faq-item">
+            <h3>What is an <code>llms.txt</code> file?</h3>
+            <p>
+              An <code>llms.txt</code> file is a lightweight Markdown index placed at the root of your domain (<code>/llms.txt</code>). It follows a predictable structure—an <code># H1</code> site name, a <code>&gt;</code> summary blockquote, and <code>## H2</code> lists of annotated Markdown links—so LLMs can understand your product accurately without parsing noisy navigation bars or JavaScript.
+            </p>
+          </article>
+          <article class="faq-item">
+            <h3>Does every page on my site belong in <code>llms.txt</code>?</h3>
+            <p>
+              No. Unlike <code>sitemap.xml</code>, <code>llms.txt</code> is curated for AI context windows. Include your 10 to 30 most authoritative pages: product overview, pricing, core calculators/tools, API docs, FAQ, and trust/policy pages.
+            </p>
+          </article>
+          <article class="faq-item">
+            <h3>What is the difference between <code>llms.txt</code> and <code>llms-full.txt</code>?</h3>
+            <p>
+              <code>/llms.txt</code> is a compact map of links and one-line descriptions (typically 1–15 KB). <code>/llms-full.txt</code> is an optional companion document containing full concatenated Markdown documentation for deep technical ingestion.
+            </p>
+          </article>
+          <article class="faq-item">
+            <h3>Is this <code>llms.txt</code> file generator really free with no signup?</h3>
+            <p>
+              Yes. Both live URL extraction and manual visual editing run with zero login, zero watermarks, and zero tracking cookies. You can copy or download your <code>llms.txt</code> immediately.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>AEO Audit Kit</strong> — Free <code>llms.txt</code> File Generator &amp; Answer Engine Readiness Auditor.
+        Updated <time datetime="2026-12-30">December 30, 2026</time>.
+      </p>
+      <p class="footer-links">
+        <a href="/">AEO Auditor</a>
+        <a href="/about">About</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="https://leanutils.com/">LeanUtils Hub</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/sitemap.xml">sitemap.xml</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="/llms-generator.js"></script>
+</body>
+</html>
