@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About AEO Audit Kit — Deterministic AI Search Scoring Methodology</title>
+  <meta name="description" content="How AEO Audit Kit evaluates 12 deterministic Answer Engine Optimization checks, 6 AI crawlers, and generates ready-to-deploy llms.txt fix kits." />
+  <link rel="canonical" href="https://aeo.leanutils.com/about" />
+  <style>
+    :root { --primary:#0F766E; --surface:#F8FAFC; --card:#FFFFFF; --ink:#0F172A; --muted:#475569; --border:#CBD5E1; }
+    *, *::before, *::after { box-sizing:border-box; }
+    body { margin:0; background:var(--surface); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--primary); }
+    header, footer { background:var(--card); border-color:var(--border); }
+    header { border-bottom:1px solid var(--border); padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    .brand { font-weight:700; font-size:18px; text-decoration:none; color:var(--ink); }
+    nav { display:flex; gap:16px; font-size:14px; font-weight:600; flex-wrap:wrap; }
+    nav a { text-decoration:none; color:var(--muted); }
+    nav a:hover, nav a[aria-current="page"] { color:var(--primary); }
+    main { max-width:820px; margin:32px auto 56px; padding:0 20px; }
+    article { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:28px 32px; }
+    h1 { margin:0 0 8px; font-size:28px; line-height:1.25; }
+    .meta { margin:0 0 20px; font-size:13px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,monospace; }
+    h2 { margin:24px 0 10px; padding-top:16px; border-top:1px solid var(--border); font-size:18px; }
+    p, li { color:var(--muted); font-size:15px; }
+    ul { padding-left:20px; }
+    footer { border-top:1px solid var(--border); padding:18px 24px; text-align:center; font-size:13px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">AEO Audit Kit</a>
+    <nav aria-label="Primary">
+      <a href="/">Auditor</a>
+      <a href="/about" aria-current="page">About</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="https://leanutils.com/">LeanUtils Hub</a>
+    </nav>
+  </header>
+  <main>
+    <article>
+      <h1>About AEO Audit Kit</h1>
+      <p class="meta">Updated December 30, 2026 | Part of LeanUtils</p>
+      <p><strong>AEO Audit Kit</strong> helps developers, indie makers, and SEO teams inspect whether AI answer engines (ChatGPT Search, Perplexity, Claude, and Google AI Overviews) can actually read, cite, and understand their websites.</p>
+      <h2>Deterministic Checks — Zero AI Guesswork</h2>
+      <ul>
+        <li><strong>6-Bot Crawler Matrix:</strong> Parses your live <code>/robots.txt</code> to separate live citation bots (<code>OAI-SearchBot</code>, <code>PerplexityBot</code>) from model-training scrapers (<code>GPTBot</code>, <code>CCBot</code>).</li>
+        <li><strong>12 Technical Checks:</strong> Verifies raw HTML extractability (detecting empty CSR/SPA shells), <code>/llms.txt</code> availability, JSON-LD syntax validity, canonical URLs, headings, and FAQ clarity.</li>
+        <li><strong>One-Click Fix Kit:</strong> Generates editable, ready-to-deploy <code>llms.txt</code>, <code>robots.txt</code>, and JSON-LD snippets tailored from your own metadata.</li>
+      </ul>
+      <h2>Open Source &amp; Contact</h2>
+      <p>Source code and issue tracker: <a href="https://github.com/linzhao23/aeo-audit-kit" target="_blank" rel="noopener noreferrer">github.com/linzhao23/aeo-audit-kit</a>.</p>
+    </article>
+  </main>
+  <footer>AEO Audit Kit &copy; 2026 LeanUtils | <a href="/">Auditor</a> | <a href="/privacy">Privacy</a> | <a href="/terms">Terms</a></footer>
+</body>
+</html>
